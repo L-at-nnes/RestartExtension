@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Restart Extensions</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/options.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Settings</h1>
+    <p class="subtitle">Configure your extension restart preferences</p>
+    
+    <!-- Basic Settings Section -->
+    <div class="section">
+      <div class="section-title">Basic Settings</div>
+      <div class="setting-group">
+        <label for="delay">
+          Restart Delay (milliseconds)
+          <div class="label-description">Time to wait between disabling and re-enabling extensions</div>
+        </label>
+        <input id="delay" type="number" min="0" step="50" value="300">
+      </div>
+      
+      <div class="toggle-container">
+        <div class="toggle-label">
+          <label style="margin: 0;">Enable Notifications</label>
+          <div class="label-description">Show notification when restart is complete</div>
+        </div>
+        <div id="notifToggle" class="toggle-switch">
+          <div class="toggle-slider"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Auto-Restart Scheduler Section -->
+    <div class="section">
+      <div class="section-title">Automatic Restart Scheduler</div>
+      <p class="section-description">Schedule automatic restarts of selected extensions at specific times</p>
+      
+      <div class="toggle-container">
+        <div class="toggle-label">
+          <label style="margin: 0;">Enable Auto-Restart</label>
+          <div class="label-description">Automatically restart selected extensions on schedule</div>
+        </div>
+        <div id="autoRestartToggle" class="toggle-switch">
+          <div class="toggle-slider"></div>
+        </div>
+      </div>
+      
+      <!-- Auto-Restart Settings (hidden by default) -->
+      <div id="autoRestartSettings" style="display: none; margin-top: 20px;">
+        <div class="time-grid">
+          <div class="setting-group">
+            <label for="autoRestartTime">
+              Restart Time
+              <div class="label-description">Daily restart time (24h format)</div>
+            </label>
+            <input id="autoRestartTime" type="time" value="04:00">
+          </div>
+          
+          <div class="setting-group">
+            <label for="autoRestartInterval">
+              Interval (hours)
+              <div class="label-description">How often to restart</div>
+            </label>
+            <input id="autoRestartInterval" type="number" min="1" max="168" value="24">
+          </div>
+        </div>
+        
+        <!-- Extension Selection Grid -->
+        <div class="setting-group" style="margin-top: 20px;">
+          <label>
+            Select Extensions to Auto-Restart
+            <div class="label-description">Click to select/deselect extensions</div>
+          </label>
+          <div id="extensionsGrid" class="extensions-grid">
+            <!-- Extensions will be loaded here -->
+          </div>
+          <div class="btn-group">
+            <button id="selectAllExt" class="secondary">Select All</button>
+            <button id="deselectAllExt" class="secondary">Deselect All</button>
+          </div>
+        </div>
+        
+        <!-- Next Restart Info Box -->
+        <div class="info-box">
+          <div class="info-box-icon">Info</div>
+          <div>
+            <strong>Next scheduled restart:</strong> <span id="nextRestart">Not scheduled</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Save Button -->
+    <button id="save" class="primary">Save Settings</button>
+    <div id="message" class="message">Settings saved successfully</div>
+  </div>
+  <script src="scripts/options.js"></script>
+</body>
+</html>

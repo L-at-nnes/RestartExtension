@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RestartExtension</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <h1><span>🔄</span> RestartExtension</h1>
+    <div class="header-icons">
+      <button id="settingsBtn" class="icon-btn" title="Settings">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="manual">Manual Restart</button>
+    <button class="tab-btn" data-tab="auto">Auto-Restart</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main>
+    <div id="status"></div>
+
+    <!-- Manual Restart -->
+    <div id="manual" class="tab-content active">
+      <div id="extensionGrid" class="extension-grid"></div>
+    </div>
+
+    <!-- Auto-Restart -->
+    <div id="auto" class="tab-content">
+      <div class="section-title">Auto-Restart Configuration</div>
+
+      <!-- Enable -->
+      <div class="setting-item">
+        <div class="setting-label">
+          <span>Enable Auto-Restart</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="autoToggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Time -->
+      <div class="setting-item">
+        <div class="setting-label">
+          <span>Restart Time</span>
+        </div>
+        <input type="time" id="autoTime" value="04:00">
+      </div>
+
+      <!-- Interval -->
+      <div class="setting-item">
+        <div class="setting-label">
+          <span>Frequency (hours)</span>
+        </div>
+        <input type="number" id="autoInterval" min="1" max="720" value="24" style="width: 80px;">
+      </div>
+
+      <!-- Info -->
+      <div class="info-box" id="nextRestart">Auto-restart is disabled</div>
+
+      <!-- Extensions -->
+      <div class="section-title" style="margin-top: 8px;">Select Extensions</div>
+      <div id="autoGrid" class="extension-grid"></div>
+    </div>
+  </main>
+
+  <!-- Controls -->
+  <footer class="controls">
+    <button id="toggleBtn" class="btn-secondary" style="display: none;">Select All</button>
+    <button id="restartBtn" class="btn-primary" style="display: none;">Restart Selected</button>
+    <button id="saveBtn" class="btn-primary" style="display: none; width: 100%;">Save</button>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button id="closeBtn" class="close-btn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Delay -->
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>Delay (ms)</span>
+            <span class="help-text">Time between disable/enable</span>
+          </div>
+        </div>
+
+        <div class="delay-control">
+          <input type="range" id="delaySlider" min="100" max="2000" step="50" value="300">
+          <span class="delay-value" id="delayValue">300ms</span>
+        </div>
+
+        <!-- Notification -->
+        <div class="setting-item">
+          <div class="setting-label">
+            <span>Show Notifications</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="notifyToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="scripts/popup.js"></script>
+</body>
+</html>

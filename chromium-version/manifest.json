@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Restart Extensions",
+  "version": "1.0",
+  "description": "Restart your extensions with one click when they become unstable.",
+  "permissions": ["management", "storage", "notifications", "alarms"],
+  "action": {
+    "default_title": "Restart Extensions",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  }
+}
