@@ -29,7 +29,7 @@ Définissez une heure et une fréquence, et vos extensions redémarrent automati
 ## Installation
 
 1. Téléchargez ou clonez ce repository
-2. Ouvrez votre navigateur et allez à `chrome://extensions/` (ou `edge://extensions/` pour Edge)
+2. Ouvrez Brave et allez à `brave://extensions/` (ou `edge://extensions/` pour Edge)
 3. Activez le **Mode développeur** (coin supérieur droit)
 4. Cliquez sur **Charger l'extension non empaquetée**
 5. Sélectionnez le dossier `chromium-version`
@@ -102,7 +102,3 @@ Cliquez sur l'icône engrenage :
 ## Comment c'est construit
 
 Écrit en JavaScript vanilla en utilisant l'API Management de Chrome (Manifest V3). Pas de frameworks, pas de gaspillage - juste du code simple et efficace.
-
----
-
-Fait avec soin pour une meilleure expérience Chrome

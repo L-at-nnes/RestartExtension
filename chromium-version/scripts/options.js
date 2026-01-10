@@ -33,13 +33,13 @@ async function loadSettings() {
     'showNotif',
     'autoRestartEnabled',
     'autoRestartTime',
-    'autoRestartIntervalHours',
-    'autoRestartExtensions'
+    'autoRestartInterval',
+    'selectedAutoRestart'
   ]);
   
   delayInput.value = data.delayMs ?? 300;
   autoRestartTime.value = data.autoRestartTime ?? '04:00';
-  autoRestartInterval.value = data.autoRestartIntervalHours ?? 24;
+  autoRestartInterval.value = data.autoRestartInterval ?? 24;
   
   const enabled = data.autoRestartEnabled ?? false;
   if (enabled) {
@@ -52,7 +52,7 @@ async function loadSettings() {
     notifToggle.classList.add('active');
   }
   
-  selectedExtensions = new Set(data.autoRestartExtensions ?? []);
+  selectedExtensions = new Set(data.selectedAutoRestart ?? []);
 }
 
 /**
@@ -159,15 +159,15 @@ async function saveSettings() {
   const showNotif = document.getElementById('notifToggle').classList.contains('active');
   const autoRestartEnabled = document.getElementById('autoRestartToggle').classList.contains('active');
   const autoRestartTime = document.getElementById('autoRestartTime').value;
-  const autoRestartIntervalHours = parseInt(document.getElementById('autoRestartInterval').value, 10) || 24;
+  const autoRestartInterval = parseInt(document.getElementById('autoRestartInterval').value, 10) || 24;
   
   await chrome.storage.local.set({
     delayMs: delayValue,
     showNotif: showNotif,
-    autoRestartEnabled: autoRestartEnabled,
-    autoRestartTime: autoRestartTime,
-    autoRestartIntervalHours: autoRestartIntervalHours,
-    autoRestartExtensions: Array.from(selectedExtensions)
+    autoRestartEnabled,
+    autoRestartTime,
+    autoRestartInterval,
+    selectedAutoRestart: Array.from(selectedExtensions)
   });
   
   // Notify background to update alarms

@@ -14,11 +14,22 @@
 
 const ALARM_KEEPALIVE = 'keepalive';
 const ALARM_AUTO_RESTART = 'autoRestart';
-const KEEPALIVE_INTERVAL_MINUTES = 0.33; // ~20 seconds
+// Chrome enforces a minimum of 1 minute for periodic alarms.
+// Using < 1 can trigger runtime errors and terminate the worker.
+const KEEPALIVE_INTERVAL_MINUTES = 1; // minimum allowed
 
 // ============================================================
 // SERVICE WORKER LIFECYCLE
 // ============================================================
+
+// Catch unhandled errors to avoid worker termination
+self.addEventListener('unhandledrejection', (event) => {
+  console.error('Unhandled promise rejection in background:', event.reason);
+});
+
+self.addEventListener('error', (event) => {
+  console.error('Uncaught error in background:', event.error || event.message);
+});
 
 /**
  * Restore keepalive on extension install/update
@@ -45,8 +56,10 @@ chrome.runtime.onStartup.addListener(() => {
  * Prevents "Service Worker Inactive" errors that can cause crashes
  */
 function setupKeepalive() {
+  // Defensive: ensure we never request < 1 minute
+  const period = Math.max(KEEPALIVE_INTERVAL_MINUTES, 1);
   chrome.alarms.create(ALARM_KEEPALIVE, {
-    periodInMinutes: KEEPALIVE_INTERVAL_MINUTES
+    periodInMinutes: period
   });
 }
 
@@ -83,7 +96,7 @@ async function setupAutoRestart() {
   ]);
 
   // Clear existing auto-restart alarm
-  chrome.alarms.clear(ALARM_AUTO_RESTART);
+  await clearAlarm(ALARM_AUTO_RESTART);
 
   // Exit if auto-restart is disabled
   if (!settings.autoRestartEnabled) return;
@@ -162,7 +175,7 @@ async function performRestart(extensionIds = null, delayMs = null, showNotif = n
     }
 
     // Get all installed extensions
-    const allExtensions = await chrome.management.getAll();
+    const allExtensions = await getAllExtensions();
     const selfId = chrome.runtime.id;
     let restartCount = 0;
 
@@ -227,6 +240,41 @@ function setExtensionEnabled(extensionId, enabled) {
         resolve();
       }
     });
+  });
+}
+
+/**
+ * Retrieve all installed extensions via callback API
+ * Ensures compatibility with environments where Promise API isn't available
+ * @returns {Promise<Array>} list of extensions
+ */
+function getAllExtensions() {
+  return new Promise((resolve, reject) => {
+    try {
+      chrome.management.getAll((list) => {
+        if (chrome.runtime.lastError) {
+          reject(chrome.runtime.lastError);
+        } else {
+          resolve(list || []);
+        }
+      });
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+/**
+ * Clear an alarm (safe awaitable wrapper)
+ * @param {string} name
+ */
+function clearAlarm(name) {
+  return new Promise((resolve) => {
+    try {
+      chrome.alarms.clear(name, () => resolve());
+    } catch (_) {
+      resolve();
+    }
   });
 }
 

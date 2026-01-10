@@ -1,7 +1,5 @@
 ﻿# RestartExtension
 
-[Lire en Français](./README.fr.md)
-
 ## What is this?
 
 RestartExtension is a Chromium extension that lets you quickly restart your extensions without restarting your entire browser. It's perfect for when extensions get sluggish after running for days or weeks.
@@ -29,7 +27,7 @@ Set a time and frequency, and your extensions restart automatically on schedule.
 ## Installation
 
 1. Download or clone this repository
-2. Open your browser and go to `chrome://extensions/` (or `edge://extensions/` for Edge)
+2. Open Brave and go to `brave://extensions/` (or `edge://extensions/` for Edge)
 3. Turn on **Developer mode** (top right corner)
 4. Click **Load unpacked**
 5. Select the `chromium-version` folder
@@ -61,7 +59,7 @@ Click the gear icon:
 
 **Works with all Chromium browsers** (Chrome, Edge, Brave, Opera, Vivaldi, etc.)  
 **No data loss** - Restarting doesn't delete extension settings  
-**Crash prevention** - Automatically keeps itself alive (prevents 30-day crashes)  
+**Crash prevention** - Automatically keeps itself alive (resilient service worker)  
 **Two modes** - Manual on-demand + automatic scheduling  
 **Visual feedback** - Green glow confirms saved settings  
 
@@ -89,20 +87,29 @@ Click the gear icon:
 - Don't forget to click Save (look for the green glow)
 - Verify the time is set correctly
 
-**Did the extension crash?**
-- That won't happen! This extension includes built-in protection against crashes
+**Service worker inactive or crashing?**
+- Chromium requires periodic alarms to be at least 1 minute. This extension uses a compliant keepalive alarm and guards unhandled errors to keep the worker stable.
 
 ## Tips & Tricks
 
 - Auto-restart is **enabled by default** at 4:00 AM
 - The **green glow = Save confirmed** (lasts 0.5 seconds)
 - Delay is set to 300ms by default (safe for most extensions)
-- You can restart extensions with specific keywords by editing the selection
+- Use "Select All" or pick individual extensions per need.
 
 ## How it's built
 
-Written in vanilla JavaScript using Chrome's Management API (Manifest V3). No frameworks, no bloat - just simple, efficient code.
+Written in vanilla JavaScript using Chrome's Management API (Manifest V3). No frameworks, no bloat — focused, efficient code. Includes robust wrappers for callback-based APIs and defensive error handling in the service worker.
 
----
+## Development
 
-Made with care for a better Chrome experience
+- Load the unpacked extension from the `chromium-version` folder.
+- Open the background service worker console via the Extensions page to observe logs.
+- The keepalive alarm runs every minute to keep the worker responsive.
+
+## Verify
+
+1. Open `chrome://extensions` and enable Developer Mode.
+2. Load unpacked from `chromium-version`.
+3. Click the toolbar icon, select extensions, click "Restart Selected".
+4. For auto-restart, enable it, set time and interval, and click "Save".
