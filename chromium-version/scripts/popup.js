@@ -5,10 +5,36 @@
 
 let allExtensions = [];
 let selectedExtensions = new Set();
+let backgroundPort = null;
+
+// Establish long-lived connection to keep background worker alive
+function connectToBackground() {
+  try {
+    backgroundPort = chrome.runtime.connect({ name: 'popup-keepalive' });
+    
+    backgroundPort.onMessage.addListener((msg) => {
+      if (msg.type === 'ping') {
+        // Respond to ping to keep connection alive
+        backgroundPort.postMessage({ type: 'pong', timestamp: Date.now() });
+      }
+    });
+    
+    backgroundPort.onDisconnect.addListener(() => {
+      // Reconnect if disconnected
+      setTimeout(connectToBackground, 1000);
+    });
+  } catch (e) {
+    console.error('Failed to connect to background:', e);
+    setTimeout(connectToBackground, 2000);
+  }
+}
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async () => {
   try {
+    // Establish keepalive connection first
+    connectToBackground();
+    
     const extensions = await chrome.management.getAll();
     allExtensions = extensions
       .filter(e => e.type === 'extension' && e.id !== chrome.runtime.id)
@@ -55,7 +81,7 @@ function renderGrid(gridId, isAuto) {
         img.onerror = () => { img.style.display = 'none'; };
         icon.appendChild(img);
       } else {
-        icon.textContent = '🔧';
+        icon.textContent = '[EXT]';
         icon.style.fontSize = '24px';
       }
 

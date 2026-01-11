@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Restart Extensions",
-  "version": "1.0",
-  "description": "Restart your extensions with one click when they become unstable.",
+  "version": "2.0.0",
+  "description": "Restart extensions without restarting your browser. Ultra-robust service worker with 9-layer keepalive system.",
   "permissions": ["management", "storage", "notifications", "alarms"],
   "action": {
     "default_title": "Restart Extensions",

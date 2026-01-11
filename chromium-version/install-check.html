@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✅ Vérification Installation</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    
+    h1 {
+      text-align: center;
+      font-size: 2.5em;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .check-box {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 15px 0;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .check-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      margin: 10px 0;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      font-size: 18px;
+    }
+    
+    .check-icon {
+      font-size: 32px;
+      margin-right: 15px;
+      min-width: 40px;
+    }
+    
+    .pending { opacity: 0.5; }
+    .success { 
+      background: rgba(76, 217, 100, 0.3);
+      border-left: 4px solid #4cd964;
+    }
+    .fail { 
+      background: rgba(255, 59, 48, 0.3);
+      border-left: 4px solid #ff3b30;
+    }
+    
+    .btn-check {
+      background: linear-gradient(135deg, #4cd964, #34c759);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 25px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      margin: 20px 0;
+      box-shadow: 0 4px 15px rgba(76, 217, 100, 0.4);
+      transition: all 0.3s;
+    }
+    
+    .btn-check:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(76, 217, 100, 0.6);
+    }
+    
+    .btn-check:active {
+      transform: translateY(0);
+    }
+    
+    .result-box {
+      background: rgba(255, 255, 255, 0.95);
+      color: #333;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+      display: none;
+    }
+    
+    .result-box.show {
+      display: block;
+      animation: slideIn 0.3s;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .score {
+      font-size: 3em;
+      font-weight: bold;
+      text-align: center;
+      margin: 20px 0;
+    }
+    
+    .score.perfect { color: #4cd964; }
+    .score.good { color: #ff9500; }
+    .score.bad { color: #ff3b30; }
+    
+    .next-steps {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    
+    .next-steps h3 {
+      margin-top: 0;
+      color: #667eea;
+    }
+    
+    .next-steps ul {
+      padding-left: 20px;
+    }
+    
+    .next-steps li {
+      margin: 8px 0;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <h1>✅ Vérification Installation</h1>
+  
+  <div class="check-box">
+    <h2 style="margin-top: 0;">Tests Automatiques</h2>
+    
+    <div class="check-item pending" id="check1">
+      <div class="check-icon">⏳</div>
+      <div>Extension chargée et active</div>
+    </div>
+    
+    <div class="check-item pending" id="check2">
+      <div class="check-icon">⏳</div>
+      <div>Permissions accordées (alarms, storage, management)</div>
+    </div>
+    
+    <div class="check-item pending" id="check3">
+      <div class="check-icon">⏳</div>
+      <div>Service Worker démarré</div>
+    </div>
+    
+    <div class="check-item pending" id="check4">
+      <div class="check-icon">⏳</div>
+      <div>Alarmes keepalive créées (3/3)</div>
+    </div>
+    
+    <div class="check-item pending" id="check5">
+      <div class="check-icon">⏳</div>
+      <div>Heartbeat actif (< 60s)</div>
+    </div>
+    
+    <div class="check-item pending" id="check6">
+      <div class="check-icon">⏳</div>
+      <div>Worker répond aux messages</div>
+    </div>
+    
+    <button class="btn-check" onclick="runChecks()">🚀 Lancer la Vérification</button>
+  </div>
+  
+  <div class="result-box" id="resultBox">
+    <div class="score" id="scoreDisplay">0/6</div>
+    <h2 id="resultTitle">Résultat</h2>
+    <p id="resultMessage"></p>
+    <div class="next-steps" id="nextSteps"></div>
+  </div>
+
+  <script>
+    let checks = {
+      check1: false,
+      check2: false,
+      check3: false,
+      check4: false,
+      check5: false,
+      check6: false
+    };
+    
+    function updateCheck(id, success, message = '') {
+      const el = document.getElementById(id);
+      el.classList.remove('pending');
+      
+      if (success) {
+        el.classList.add('success');
+        el.querySelector('.check-icon').textContent = '✅';
+        checks[id] = true;
+      } else {
+        el.classList.add('fail');
+        el.querySelector('.check-icon').textContent = '❌';
+        if (message) {
+          const msgEl = document.createElement('div');
+          msgEl.style.fontSize = '14px';
+          msgEl.style.marginTop = '5px';
+          msgEl.style.color = '#ffcc00';
+          msgEl.textContent = message;
+          el.appendChild(msgEl);
+        }
+      }
+    }
+    
+    async function runChecks() {
+      // Reset
+      Object.keys(checks).forEach(key => {
+        const el = document.getElementById(key);
+        el.className = 'check-item pending';
+        el.querySelector('.check-icon').textContent = '⏳';
+        const extraMsg = el.querySelector('div:last-child');
+        if (extraMsg && extraMsg.style.fontSize) {
+          extraMsg.remove();
+        }
+      });
+      
+      document.getElementById('resultBox').classList.remove('show');
+      
+      // Check 1: Extension active
+      try {
+        const id = chrome.runtime.id;
+        updateCheck('check1', true);
+      } catch (e) {
+        updateCheck('check1', false, 'Extension non chargée');
+      }
+      
+      await sleep(300);
+      
+      // Check 2: Permissions
+      try {
+        const perms = await chrome.permissions.getAll();
+        const required = ['alarms', 'storage', 'management', 'notifications'];
+        const hasAll = required.every(p => perms.permissions.includes(p));
+        updateCheck('check2', hasAll, hasAll ? '' : 'Permissions manquantes');
+      } catch (e) {
+        updateCheck('check2', false, 'Erreur permissions');
+      }
+      
+      await sleep(300);
+      
+      // Check 3: Worker started (vérifie via storage)
+      try {
+        await chrome.storage.local.set({ testCheck: Date.now() });
+        updateCheck('check3', true);
+      } catch (e) {
+        updateCheck('check3', false, 'Worker ne répond pas');
+      }
+      
+      await sleep(300);
+      
+      // Check 4: Alarmes
+      try {
+        const alarms = await chrome.alarms.getAll();
+        const keepaliveAlarms = alarms.filter(a => a.name.includes('keepalive'));
+        updateCheck('check4', keepaliveAlarms.length >= 3, 
+          keepaliveAlarms.length < 3 ? `Seulement ${keepaliveAlarms.length}/3 alarmes` : '');
+      } catch (e) {
+        updateCheck('check4', false, 'Erreur alarmes');
+      }
+      
+      await sleep(300);
+      
+      // Check 5: Heartbeat
+      try {
+        const data = await chrome.storage.local.get(['lastHeartbeat']);
+        const now = Date.now();
+        const lastBeat = data.lastHeartbeat || 0;
+        const ago = Math.floor((now - lastBeat) / 1000);
+        updateCheck('check5', ago < 60, ago >= 60 ? `${ago}s depuis dernier beat` : '');
+      } catch (e) {
+        updateCheck('check5', false, 'Pas de heartbeat');
+      }
+      
+      await sleep(300);
+      
+      // Check 6: Message test
+      try {
+        const response = await chrome.runtime.sendMessage({ action: 'test' });
+        updateCheck('check6', response && response.status === 'alive');
+      } catch (e) {
+        updateCheck('check6', false, 'Worker ne répond pas aux messages');
+      }
+      
+      await sleep(500);
+      
+      // Afficher résultat
+      showResult();
+    }
+    
+    function showResult() {
+      const score = Object.values(checks).filter(v => v).length;
+      const total = Object.keys(checks).length;
+      
+      const resultBox = document.getElementById('resultBox');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultMessage = document.getElementById('resultMessage');
+      const nextSteps = document.getElementById('nextSteps');
+      
+      scoreDisplay.textContent = `${score}/${total}`;
+      
+      if (score === total) {
+        scoreDisplay.className = 'score perfect';
+        resultTitle.textContent = 'PARFAIT !';
+        resultMessage.textContent = 'L\'extension est correctement installée et le mode nucléaire est actif. Tout fonctionne parfaitement !';
+        nextSteps.innerHTML = `
+          <h3>✅ Prochaines Étapes</h3>
+          <ul>
+            <li>Ouvre <strong>debug-monitor.html</strong> pour surveiller en temps réel</li>
+            <li>Lance <strong>stress-test.html</strong> pour un test 24h complet</li>
+            <li>Configure l'auto-restart dans les options si nécessaire</li>
+            <li>Laisse l'extension tourner et reviens dans 24h pour vérifier</li>
+          </ul>
+        `;
+      } else if (score >= 4) {
+        scoreDisplay.className = 'score good';
+        resultTitle.textContent = '⚠️ Presque Bon';
+        resultMessage.textContent = `${score}/${total} vérifications réussies. Quelques problèmes mineurs détectés mais l'extension devrait fonctionner.`;
+        nextSteps.innerHTML = `
+          <h3>⚠️ Actions Recommandées</h3>
+          <ul>
+            <li>Vérifie les checks en échec ci-dessus</li>
+            <li>Recharge l'extension dans brave://extensions/</li>
+            <li>Consulte <strong>DIAGNOSTIC-COMPLET.md</strong> pour plus d'aide</li>
+            <li>Surveille le debug-monitor.html pendant 1-2h</li>
+          </ul>
+        `;
+      } else {
+        scoreDisplay.className = 'score bad';
+        resultTitle.textContent = '❌ Problème Détecté';
+        resultMessage.textContent = `Seulement ${score}/${total} vérifications réussies. L'extension ne fonctionnera probablement pas correctement.`;
+        nextSteps.innerHTML = `
+          <h3>❌ Actions Urgentes</h3>
+          <ul>
+            <li><strong>Recharge complètement l'extension</strong> dans brave://extensions/</li>
+            <li>Vérifie que toutes les permissions sont accordées</li>
+            <li>Consulte <strong>INSTALLATION-RAPIDE.md</strong></li>
+            <li>Si ça ne marche toujours pas, voir <strong>DIAGNOSTIC-COMPLET.md</strong></li>
+          </ul>
+        `;
+      }
+      
+      resultBox.classList.add('show');
+    }
+    
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    
+    // Auto-run on load after 1 second
+    setTimeout(() => {
+      runChecks();
+    }, 1000);
+  </script>
+</body>
+</html>

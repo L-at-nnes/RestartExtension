@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Stress Test</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+    }
+    
+    h1 {
+      color: #f48771;
+      text-align: center;
+    }
+    
+    .test-box {
+      background: #252526;
+      border: 2px solid #f48771;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #3c3c3c;
+      font-size: 16px;
+    }
+    
+    .stat-label {
+      color: #9cdcfe;
+      font-weight: 600;
+    }
+    
+    .stat-value {
+      color: #4ec9b0;
+      font-family: 'Courier New', monospace;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    
+    .stat-value.fail {
+      color: #f48771;
+    }
+    
+    .btn-huge {
+      background: linear-gradient(135deg, #f48771, #d16d5a);
+      color: white;
+      border: none;
+      padding: 20px 40px;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 100%;
+      margin: 10px 0;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      box-shadow: 0 4px 15px rgba(244, 135, 113, 0.4);
+      transition: all 0.3s;
+    }
+    
+    .btn-huge:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(244, 135, 113, 0.6);
+    }
+    
+    .btn-huge:active {
+      transform: translateY(0);
+    }
+    
+    .btn-huge:disabled {
+      background: #555;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 30px;
+      background: #3c3c3c;
+      border-radius: 15px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4ec9b0, #569cd6);
+      width: 0%;
+      transition: width 0.5s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+    
+    .log-console {
+      background: #0c0c0c;
+      border: 1px solid #3c3c3c;
+      border-radius: 4px;
+      padding: 15px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+    }
+    
+    .log-line {
+      padding: 3px 0;
+      white-space: pre-wrap;
+    }
+    
+    .log-success {
+      color: #4ec9b0;
+    }
+    
+    .log-error {
+      color: #f48771;
+      font-weight: bold;
+    }
+    
+    .log-info {
+      color: #9cdcfe;
+    }
+    
+    .log-warn {
+      color: #dcdcaa;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 STRESS TEST - ULTRA-ROBUST MODE 🔥</h1>
+  
+  <div class="test-box">
+    <h2 style="color: #f48771; margin-top: 0;">Test Configuration</h2>
+    <div class="stat">
+      <span class="stat-label">Test Duration:</span>
+      <span class="stat-value" id="duration">24 hours</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Check Interval:</span>
+      <span class="stat-value">30 seconds</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Total Checks Expected:</span>
+      <span class="stat-value" id="expectedChecks">2880</span>
+    </div>
+  </div>
+  
+  <div class="test-box">
+    <h2 style="color: #4ec9b0; margin-top: 0;">Current Results</h2>
+    <div class="stat">
+      <span class="stat-label">Test Started:</span>
+      <span class="stat-value" id="startTime">Not started</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Elapsed Time:</span>
+      <span class="stat-value" id="elapsedTime">0s</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Checks Performed:</span>
+      <span class="stat-value" id="checksPerformed">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Successful Checks:</span>
+      <span class="stat-value" id="successCount">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Failed Checks:</span>
+      <span class="stat-value fail" id="failCount">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Success Rate:</span>
+      <span class="stat-value" id="successRate">100%</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Max Gap Between Beats:</span>
+      <span class="stat-value" id="maxGap">0s</span>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressBar">0%</div>
+    </div>
+  </div>
+  
+  <button class="btn-huge" id="startBtn" onclick="startTest()">▶️ Start 24h Stress Test</button>
+  <button class="btn-huge" id="stopBtn" onclick="stopTest()" style="display:none; background: #555;">⏹️ Stop Test</button>
+  
+  <div class="test-box">
+    <h2 style="color: #569cd6; margin-top: 0;">Live Console</h2>
+    <div class="log-console" id="console">
+      <div class="log-line log-info">Ready to start stress test...</div>
+      <div class="log-line log-info">This will check the worker every 30 seconds for 24 hours.</div>
+      <div class="log-line log-warn">WARNING: Keep this tab open for accurate results!</div>
+    </div>
+  </div>
+
+  <script>
+    let testInterval = null;
+    let testStartTime = null;
+    let checksPerformed = 0;
+    let successCount = 0;
+    let failCount = 0;
+    let maxGap = 0;
+    let lastSuccessfulBeat = 0;
+    const TEST_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
+    const CHECK_INTERVAL_MS = 30 * 1000; // 30 seconds
+    
+    function log(message, type = 'info') {
+      const console = document.getElementById('console');
+      const line = document.createElement('div');
+      line.className = `log-line log-${type}`;
+      const time = new Date().toLocaleTimeString();
+      line.textContent = `[${time}] ${message}`;
+      console.appendChild(line);
+      console.scrollTop = console.scrollHeight;
+      
+      // Keep max 200 lines
+      while (console.children.length > 200) {
+        console.removeChild(console.firstChild);
+      }
+    }
+    
+    function updateUI() {
+      const elapsed = Date.now() - testStartTime;
+      const progress = Math.min((elapsed / TEST_DURATION_MS) * 100, 100);
+      
+      document.getElementById('elapsedTime').textContent = formatDuration(elapsed);
+      document.getElementById('checksPerformed').textContent = checksPerformed;
+      document.getElementById('successCount').textContent = successCount;
+      document.getElementById('failCount').textContent = failCount;
+      
+      const rate = checksPerformed > 0 ? ((successCount / checksPerformed) * 100).toFixed(2) : 100;
+      document.getElementById('successRate').textContent = rate + '%';
+      document.getElementById('successRate').className = rate >= 95 ? 'stat-value' : 'stat-value fail';
+      
+      document.getElementById('maxGap').textContent = maxGap + 's';
+      document.getElementById('maxGap').className = maxGap < 60 ? 'stat-value' : 'stat-value fail';
+      
+      const progressBar = document.getElementById('progressBar');
+      progressBar.style.width = progress + '%';
+      progressBar.textContent = progress.toFixed(1) + '%';
+    }
+    
+    function formatDuration(ms) {
+      const seconds = Math.floor(ms / 1000);
+      const minutes = Math.floor(seconds / 60);
+      const hours = Math.floor(minutes / 60);
+      return `${hours}h ${minutes % 60}m ${seconds % 60}s`;
+    }
+    
+    async function checkWorker() {
+      checksPerformed++;
+      
+      try {
+        // Check storage
+        const data = await chrome.storage.local.get(['lastHeartbeat', 'heartbeatCount']);
+        const now = Date.now();
+        const lastBeat = data.lastHeartbeat || 0;
+        const timeSince = Math.floor((now - lastBeat) / 1000);
+        
+        if (lastBeat && timeSince < 60) {
+          successCount++;
+          log(`[OK] Check #${checksPerformed}: Worker ALIVE (last beat ${timeSince}s ago)`, 'success');
+          
+          // Track max gap
+          if (lastSuccessfulBeat > 0) {
+            const gap = Math.floor((lastBeat - lastSuccessfulBeat) / 1000);
+            if (gap > maxGap) {
+              maxGap = gap;
+              log(`[INFO] New max gap recorded: ${gap}s`, 'info');
+            }
+          }
+          lastSuccessfulBeat = lastBeat;
+          
+        } else {
+          failCount++;
+          log(`[ERROR] Check #${checksPerformed}: Worker DEAD or INACTIVE (${timeSince}s since last beat)`, 'error');
+        }
+        
+        // Check alarms
+        chrome.alarms.getAll((alarms) => {
+          const keepaliveCount = alarms.filter(a => a.name.includes('keepalive')).length;
+          if (keepaliveCount < 3) {
+            log(`[WARN] Only ${keepaliveCount}/3 keepalive alarms active!`, 'warn');
+          }
+        });
+        
+      } catch (e) {
+        failCount++;
+        log(`[ERROR] Check #${checksPerformed}: Error - ${e.message}`, 'error');
+      }
+      
+      updateUI();
+      
+      // Check if test is complete
+      const elapsed = Date.now() - testStartTime;
+      if (elapsed >= TEST_DURATION_MS) {
+        stopTest();
+        log('[COMPLETE] 24-hour stress test COMPLETED!', 'success');
+        log(`Final Results: ${successCount}/${checksPerformed} successful (${((successCount/checksPerformed)*100).toFixed(2)}%)`, 'info');
+        
+        if (successCount === checksPerformed) {
+          log('[PERFECT] Worker survived 24h with 100% uptime!', 'success');
+        } else if (successCount / checksPerformed >= 0.95) {
+          log('[PASS] Worker survived with >95% uptime', 'success');
+        } else {
+          log('[FAIL] Worker uptime < 95%', 'error');
+        }
+      }
+    }
+    
+    function startTest() {
+      if (testInterval) return;
+      
+      testStartTime = Date.now();
+      checksPerformed = 0;
+      successCount = 0;
+      failCount = 0;
+      maxGap = 0;
+      lastSuccessfulBeat = 0;
+      
+      document.getElementById('startTime').textContent = new Date().toLocaleString();
+      document.getElementById('startBtn').style.display = 'none';
+      document.getElementById('stopBtn').style.display = 'block';
+      
+      log('[START] Starting 24-hour stress test...', 'success');
+      log('[INFO] Checking worker health every 30 seconds', 'info');
+      
+      // First check immediately
+      checkWorker();
+      
+      // Then every 30 seconds
+      testInterval = setInterval(checkWorker, CHECK_INTERVAL_MS);
+    }
+    
+    function stopTest() {
+      if (testInterval) {
+        clearInterval(testInterval);
+        testInterval = null;
+      }
+      
+      document.getElementById('startBtn').style.display = 'block';
+      document.getElementById('stopBtn').style.display = 'none';
+      
+      log('[STOP] Test stopped by user', 'warn');
+    }
+    
+    // Save state to storage periodically
+    setInterval(() => {
+      if (testStartTime) {
+        chrome.storage.local.set({
+          stressTest: {
+            startTime: testStartTime,
+            checksPerformed,
+            successCount,
+            failCount,
+            maxGap
+          }
+        });
+      }
+    }, 60000); // Save every minute
+    
+    // Restore state on load
+    chrome.storage.local.get(['stressTest'], (data) => {
+      if (data.stressTest && data.stressTest.startTime) {
+        const elapsed = Date.now() - data.stressTest.startTime;
+        if (elapsed < TEST_DURATION_MS) {
+          log('[INFO] Restored previous test session', 'info');
+          testStartTime = data.stressTest.startTime;
+          checksPerformed = data.stressTest.checksPerformed || 0;
+          successCount = data.stressTest.successCount || 0;
+          failCount = data.stressTest.failCount || 0;
+          maxGap = data.stressTest.maxGap || 0;
+          updateUI();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

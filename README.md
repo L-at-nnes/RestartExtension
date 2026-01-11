@@ -1,12 +1,16 @@
 ﻿# RestartExtension
 
-## What is this?
+[Lire en Français](./README.fr.md)
 
-RestartExtension is a Chromium extension that lets you quickly restart your extensions without restarting your entire browser. It's perfect for when extensions get sluggish after running for days or weeks.
+## Description
 
-## Why would I need this?
+RestartExtension is a Chromium extension that allows you to restart your extensions without restarting your entire browser. Particularly useful when extensions become sluggish or unstable after days of continuous operation.
 
-After 30+ days of browser uptime, extensions can become unresponsive, consume lots of memory, or just stop working properly. Instead of closing your whole browser (and losing all your tabs), you can now just restart the specific extensions causing problems in seconds.
+The service worker uses an ultra-robust keepalive system with 9 independent redundant protection layers to ensure continuous operation even after weeks of activity.
+
+## Why this extension?
+
+After 30+ days of browser uptime, extensions can become unresponsive, consume lots of memory, or just stop working properly. Instead of closing your whole Brave (and losing all your tabs), you can now just restart the specific extensions causing problems in seconds.
 
 **Common uses:**
 - An extension becomes unresponsive after long uptime
@@ -31,7 +35,7 @@ Set a time and frequency, and your extensions restart automatically on schedule.
 3. Turn on **Developer mode** (top right corner)
 4. Click **Load unpacked**
 5. Select the `chromium-version` folder
-6. Done! The extension icon now appears in your toolbar
+6. The extension icon now appears in your toolbar
 
 ## How to use
 
@@ -44,11 +48,11 @@ Set a time and frequency, and your extensions restart automatically on schedule.
 
 ### Auto Mode
 1. Go to the "Auto-Restart" tab
-2. It's already enabled by default
+2. Enable the toggle if needed (enabled by default)
 3. Pick your restart time (24-hour format)
 4. Choose how often (every X hours)
 5. Select which extensions should auto-restart
-6. Click "Save" (the button glows green to confirm)
+6. Click "Save" (button turns green to confirm)
 
 ### Settings
 Click the gear icon:
@@ -57,11 +61,46 @@ Click the gear icon:
 
 ## Features
 
-**Works with all Chromium browsers** (Chrome, Edge, Brave, Opera, Vivaldi, etc.)  
-**No data loss** - Restarting doesn't delete extension settings  
-**Crash prevention** - Automatically keeps itself alive (resilient service worker)  
-**Two modes** - Manual on-demand + automatic scheduling  
-**Visual feedback** - Green glow confirms saved settings  
+**Ultra-robust keepalive system** - 9 independent protection layers
+- 4 periodic alarms with randomized intervals
+- 4 heartbeat timers with different periods
+- Continuous storage activity
+- Alarm self-healing
+- Extension event listeners
+- Storage change listeners
+- Periodic fetch to internal resources
+- IndexedDB operations
+- Cache API operations
+
+**Works with all Chromium browsers** (Brave, Chrome, Edge, Opera, Vivaldi, etc.)
+**No data loss** - Restarting doesn't delete extension settings
+**Two modes** - Manual on-demand + automatic scheduling
+**Visual feedback** - Green glow confirms saved settings
+
+## Service Worker Monitoring
+
+To verify the extension stays active 24/7:
+
+### Debug Monitor (Real-time)
+Open in a tab: `chrome-extension://[YOUR-ID]/debug-monitor.html`
+
+The monitor displays:
+- Real-time status (ALIVE/DEAD)
+- Last heartbeat activity
+- Active alarms list
+- Health statistics
+- Live activity log
+
+### 24h Stress Test
+Open in a tab: `chrome-extension://[YOUR-ID]/stress-test.html`
+
+Launches a 24-hour test to validate the worker truly survives. Checks health every 30 seconds and generates a complete report.
+
+### Installation Check
+Open: `chrome-extension://[YOUR-ID]/install-check.html`
+
+Runs 6 automatic checks to confirm everything is working correctly.
+6. Click "Save" (the button glows green to confirm)
 
 ## Browser Compatibility
 
@@ -74,42 +113,37 @@ Click the gear icon:
 - All Chromium-based browsers
 
 **Not supported:**
-- Firefox (Gecko blocks the required API for security reasons - no workaround exists)
+- Firefox (Gecko blocks the required API for security reasons)
 
-## Troubleshooting
+## Keepalive System Architecture
 
-**Extensions won't restart?**
-- Make sure you've selected at least one extension
-- Ensure you have permission to manage extensions
+The service worker uses 9 independent and redundant protection layers:
 
-**Auto-restart isn't working?**
-- Toggle needs to be ON
-- Don't forget to click Save (look for the green glow)
-- Verify the time is set correctly
+### Layer 1: Multiple Alarms
+4 periodic alarms with different randomized intervals (1min, 30-90s, 15-45s, 6-24s). Each alarm verifies and recreates others if necessary.
 
-**Service worker inactive or crashing?**
-- Chromium requires periodic alarms to be at least 1 minute. This extension uses a compliant keepalive alarm and guards unhandled errors to keep the worker stable.
+### Layer 2: Multiple Heartbeats
+4 JavaScript timers with variable periods (8-15s, 15-25s, 25-40s, 5-10s). Uses randomized intervals to avoid pattern detection.
 
-## Tips & Tricks
+### Layer 3: Continuous Storage Activity
+Periodic writes to chrome.storage.local every 3-7 seconds with randomized data.
 
-- Auto-restart is **enabled by default** at 4:00 AM
-- The **green glow = Save confirmed** (lasts 0.5 seconds)
-- Delay is set to 300ms by default (safe for most extensions)
-- Use "Select All" or pick individual extensions per need.
+### Layer 4: Alarm Self-Healing
+Checks every 20 seconds that all alarms exist. Automatically recreates missing alarms.
 
-## How it's built
+### Layer 5: Extension Event Listeners
+Listens to all chrome.management.* events (onEnabled, onDisabled, onInstalled, onUninstalled).
 
-Written in vanilla JavaScript using Chrome's Management API (Manifest V3). No frameworks, no bloat — focused, efficient code. Includes robust wrappers for callback-based APIs and defensive error handling in the service worker.
+### Layer 6: Storage Change Listeners
+Listens to all changes in chrome.storage to keep the worker active.
 
-## Development
+### Layer 7: Periodic Fetch
+Fetch requests to internal extension resources every 30-50 seconds.
 
-- Load the unpacked extension from the `chromium-version` folder.
-- Open the background service worker console via the Extensions page to observe logs.
-- The keepalive alarm runs every minute to keep the worker responsive.
+### Layer 8: IndexedDB Operations
+Periodic database open/close operations every 45-75 seconds.
 
-## Verify
+### Layer 9: Cache API Operations
+Periodic cache operations every 60-90 seconds.
 
-1. Open `chrome://extensions` and enable Developer Mode.
-2. Load unpacked from `chromium-version`.
-3. Click the toolbar icon, select extensions, click "Restart Selected".
-4. For auto-restart, enable it, set time and interval, and click "Save".
+All layers work independently and reinforce each other. If one layer fails, the other 8 continue to keep the worker active.

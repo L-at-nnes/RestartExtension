@@ -65,7 +65,7 @@ function renderExtensionGrid() {
 			img.onerror = () => { img.style.display = 'none'; };
 			iconDiv.appendChild(img);
 		} else {
-			iconDiv.textContent = '📦';
+			iconDiv.textContent = '[EXT]';
 		}
     
 		// Create name label

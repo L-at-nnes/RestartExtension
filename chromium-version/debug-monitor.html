@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Worker Monitor</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+    }
+    
+    h1 {
+      color: #4ec9b0;
+      border-bottom: 2px solid #4ec9b0;
+      padding-bottom: 10px;
+    }
+    
+    .status-box {
+      background: #252526;
+      border: 1px solid #3c3c3c;
+      border-radius: 6px;
+      padding: 15px;
+      margin: 10px 0;
+    }
+    
+    .status-box h3 {
+      margin-top: 0;
+      color: #569cd6;
+    }
+    
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #3c3c3c;
+    }
+    
+    .metric:last-child {
+      border-bottom: none;
+    }
+    
+    .metric-label {
+      color: #9cdcfe;
+      font-weight: 500;
+    }
+    
+    .metric-value {
+      color: #ce9178;
+      font-family: 'Courier New', monospace;
+    }
+    
+    .alive {
+      color: #4ec9b0;
+      font-weight: bold;
+    }
+    
+    .dead {
+      color: #f48771;
+      font-weight: bold;
+      animation: blink 1s infinite;
+    }
+    
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0.3; }
+    }
+    
+    .btn {
+      background: #0e639c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 5px;
+      font-size: 14px;
+    }
+    
+    .btn:hover {
+      background: #1177bb;
+    }
+    
+    .btn:active {
+      background: #0d5689;
+    }
+    
+    .alarm-list {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .alarm-item {
+      background: #2d2d30;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 4px;
+      border-left: 3px solid #4ec9b0;
+    }
+    
+    .log-box {
+      background: #1e1e1e;
+      border: 1px solid #3c3c3c;
+      border-radius: 4px;
+      padding: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+    }
+    
+    .log-entry {
+      padding: 4px 0;
+      border-bottom: 1px solid #2d2d30;
+    }
+    
+    .log-time {
+      color: #858585;
+    }
+    
+    .log-msg {
+      color: #d4d4d4;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 Service Worker Ultra-Robust Keepalive Monitor</h1>
+  
+  <div class="status-box">
+    <h3>Worker Status</h3>
+    <div class="metric">
+      <span class="metric-label">Status:</span>
+      <span class="metric-value" id="workerStatus">Checking...</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Last Heartbeat:</span>
+      <span class="metric-value" id="lastHeartbeat">N/A</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Last Alarm Ping:</span>
+      <span class="metric-value" id="lastAlarmPing">N/A</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Time Since Activity:</span>
+      <span class="metric-value" id="timeSinceActivity">N/A</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Heartbeat Count:</span>
+      <span class="metric-value" id="heartbeatCount">0</span>
+    </div>
+  </div>
+  
+  <div class="status-box">
+    <h3>Active Alarms</h3>
+    <ul class="alarm-list" id="alarmList">
+      <li>Loading...</li>
+    </ul>
+  </div>
+  
+  <div class="status-box">
+    <h3>Actions</h3>
+    <button class="btn" onclick="checkStatus()">🔄 Refresh Status</button>
+    <button class="btn" onclick="testWorker()">🧪 Test Worker</button>
+    <button class="btn" onclick="clearLogs()">🗑️ Clear Logs</button>
+  </div>
+  
+  <div class="status-box">
+    <h3>Activity Log</h3>
+    <div class="log-box" id="logBox">
+      <div class="log-entry">Monitor started...</div>
+    </div>
+  </div>
+
+  <script>
+    let logCount = 0;
+    
+    function log(message) {
+      const logBox = document.getElementById('logBox');
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      
+      const time = new Date().toLocaleTimeString();
+      entry.innerHTML = `<span class="log-time">[${time}]</span> <span class="log-msg">${message}</span>`;
+      
+      logBox.appendChild(entry);
+      logBox.scrollTop = logBox.scrollHeight;
+      
+      logCount++;
+      if (logCount > 100) {
+        logBox.removeChild(logBox.firstChild);
+        logCount--;
+      }
+    }
+    
+    function clearLogs() {
+      const logBox = document.getElementById('logBox');
+      logBox.innerHTML = '<div class="log-entry">Logs cleared...</div>';
+      logCount = 0;
+    }
+    
+    async function checkStatus() {
+      try {
+        // Get storage data
+        const data = await chrome.storage.local.get([
+          'lastHeartbeat',
+          'heartbeatCount',
+          'lastAlarmPing',
+          'alarmName'
+        ]);
+        
+        const now = Date.now();
+        const lastBeat = data.lastHeartbeat || 0;
+        const timeSince = now - lastBeat;
+        
+        // Update UI
+        document.getElementById('lastHeartbeat').textContent = 
+          lastBeat ? new Date(lastBeat).toLocaleTimeString() : 'N/A';
+        
+        document.getElementById('lastAlarmPing').textContent = 
+          data.lastAlarmPing ? new Date(data.lastAlarmPing).toLocaleTimeString() + ' (' + (data.alarmName || 'unknown') + ')' : 'N/A';
+        
+        document.getElementById('heartbeatCount').textContent = data.heartbeatCount || 0;
+        
+        // Time since activity
+        const secondsSince = Math.floor(timeSince / 1000);
+        document.getElementById('timeSinceActivity').textContent = 
+          lastBeat ? `${secondsSince}s ago` : 'N/A';
+        
+        // Status
+        const statusEl = document.getElementById('workerStatus');
+        if (timeSince < 60000) { // Less than 60 seconds
+          statusEl.textContent = '[OK] ALIVE';
+          statusEl.className = 'metric-value alive';
+          log('[OK] Worker is ALIVE - Last activity: ' + secondsSince + 's ago');
+        } else {
+          statusEl.textContent = '[ERROR] POTENTIALLY DEAD';
+          statusEl.className = 'metric-value dead';
+          log('[WARN] WARNING: No activity for ' + secondsSince + 's');
+        }
+        
+        // Check alarms
+        chrome.alarms.getAll((alarms) => {
+          const alarmList = document.getElementById('alarmList');
+          alarmList.innerHTML = '';
+          
+          if (alarms.length === 0) {
+            alarmList.innerHTML = '<li class="alarm-item">[WARN] NO ALARMS ACTIVE!</li>';
+            log('[WARN] NO ALARMS ACTIVE - This is bad!');
+          } else {
+            alarms.forEach(alarm => {
+              const li = document.createElement('li');
+              li.className = 'alarm-item';
+              const nextRun = alarm.scheduledTime ? new Date(alarm.scheduledTime).toLocaleTimeString() : 'N/A';
+              const period = alarm.periodInMinutes ? `every ${alarm.periodInMinutes.toFixed(2)} min` : 'once';
+              li.textContent = `${alarm.name} - Next: ${nextRun} (${period})`;
+              alarmList.appendChild(li);
+            });
+            log(`[OK] ${alarms.length} alarms active`);
+          }
+        });
+        
+      } catch (e) {
+        log('[ERROR] Error checking status: ' + e.message);
+        console.error(e);
+      }
+    }
+    
+    async function testWorker() {
+      log('[TEST] Sending test message to worker...');
+      try {
+        const response = await chrome.runtime.sendMessage({ 
+          action: 'test',
+          timestamp: Date.now()
+        });
+        log('[OK] Worker responded: ' + JSON.stringify(response));
+      } catch (e) {
+        log('[ERROR] Worker did not respond: ' + e.message);
+      }
+    }
+    
+    // Auto-refresh every 5 seconds
+    setInterval(checkStatus, 5000);
+    
+    // Initial check
+    checkStatus();
+    log('Monitor initialized - auto-refresh every 5s');
+  </script>
+</body>
+</html>

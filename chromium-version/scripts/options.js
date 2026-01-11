@@ -4,10 +4,36 @@
 
 let allExtensions = [];
 let selectedExtensions = new Set();
+let backgroundPort = null;
+
+// Establish long-lived connection to keep background worker alive
+function connectToBackground() {
+  try {
+    backgroundPort = chrome.runtime.connect({ name: 'options-keepalive' });
+    
+    backgroundPort.onMessage.addListener((msg) => {
+      if (msg.type === 'ping') {
+        // Respond to ping to keep connection alive
+        backgroundPort.postMessage({ type: 'pong', timestamp: Date.now() });
+      }
+    });
+    
+    backgroundPort.onDisconnect.addListener(() => {
+      // Reconnect if disconnected
+      setTimeout(connectToBackground, 1000);
+    });
+  } catch (e) {
+    console.error('Failed to connect to background:', e);
+    setTimeout(connectToBackground, 2000);
+  }
+}
 
 // Initialize options page when DOM is ready
 document.addEventListener('DOMContentLoaded', async () => {
   try {
+    // Establish keepalive connection first
+    connectToBackground();
+    
     await loadSettings();
     await loadExtensions();
     setupEventListeners();
